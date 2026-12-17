@@ -14,22 +14,29 @@ from gan.config import CONFIGS
 from gan.data import load_cifar10
 from gan.train import train_one
 
-p = argparse.ArgumentParser()
-p.add_argument("--config", required=True)
-p.add_argument("--epochs", type=int, default=50)
-a = p.parse_args()
 
-hpo = json.loads(Path("results/hpo_results.json").read_text())["best"]
-base = next(c for c in CONFIGS if c.name == a.config)
-cfg = dataclasses.replace(base, lr_d=hpo["lr_d"], beta1=hpo["beta1"], epochs=a.epochs, name="final_" + base.name)
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_experiment("gan-cifar10-final")
-train, test = load_cifar10(train=True), load_cifar10(train=False)
-with mlflow.start_run(run_name=cfg.name):
-    mlflow.log_params(cfg.as_dict())
-    r = train_one(cfg, train, test, eval_every=10, save_dir="results")
-Path("checkpoints").mkdir(exist_ok=True)
-torch.save(r["state_G"], f"checkpoints/{cfg.name}_G.pt")
-Path("results/final_results.json").write_text(json.dumps(
-    {k: v for k, v in r.items() if k != "state_G"} | {"config": cfg.as_dict()}, indent=1))
-print({k: v for k, v in r.items() if k not in ("state_G", "hist")})
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--config", required=True)
+    p.add_argument("--epochs", type=int, default=50)
+    a = p.parse_args()
+
+    hpo = json.loads(Path("results/hpo_results.json").read_text())["best"]
+    base = next(c for c in CONFIGS if c.name == a.config)
+    cfg = dataclasses.replace(base, lr_d=hpo["lr_d"], beta1=hpo["beta1"], epochs=a.epochs, name="final_" + base.name)
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_experiment("gan-cifar10-final")
+    train, test = load_cifar10(train=True), load_cifar10(train=False)
+    with mlflow.start_run(run_name=cfg.name):
+        mlflow.log_params(cfg.as_dict())
+        r = train_one(cfg, train, test, eval_every=10, save_dir="results")
+    Path("checkpoints").mkdir(exist_ok=True)
+    torch.save(r["state_G"], f"checkpoints/{cfg.name}_G.pt")
+    Path("results/final_results.json").write_text(json.dumps(
+        {k: v for k, v in r.items() if k != "state_G"} | {"config": cfg.as_dict()}, indent=1))
+    print({k: v for k, v in r.items() if k not in ("state_G", "hist")})
+
+
+
+if __name__ == "__main__":
+    main()
