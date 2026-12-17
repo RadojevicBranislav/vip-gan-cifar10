@@ -10,3 +10,4 @@ torch-fidelity
 jupyter
 nbconvert
 ipykernel
+tabulate
