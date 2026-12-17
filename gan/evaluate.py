@@ -34,6 +34,6 @@ def fid_is(G, nz, real_uint8, device, n_gen=5000, seed=0):
     fake = generate_uint8(G, n_gen, nz, device, seed)
     m = calculate_metrics(
         input1=_TensorImages(fake), input2=_TensorImages(real_uint8[:n_gen]),
-        cuda=device.type == "cuda", isc=True, fid=True, verbose=False, batch_size=250,
+        cuda=device.type == "cuda", isc=True, fid=True, verbose=False, batch_size=250, save_cpu_ram=True,
     )
     return float(m["frechet_inception_distance"]), float(m["inception_score_mean"])
