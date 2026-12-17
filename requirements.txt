@@ -1,0 +1,12 @@
+torch
+torchvision
+mlflow
+numpy
+pandas
+matplotlib
+scipy
+scikit-learn
+torch-fidelity
+jupyter
+nbconvert
+ipykernel
