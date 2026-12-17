@@ -51,7 +51,7 @@ fig.tight_layout(); fig.savefig(R / "learning_curves.png", dpi=140); plt.close(f
 
 if (R / "hpo_results.json").exists():
     h = pd.DataFrame(json.loads((R / "hpo_results.json").read_text())["results"])
-    (R / "hpo_summary.md").write_text(h.round(3).to_markdown(index=False))
+    (R / "hpo_summary.md").write_text(h.round({"fid": 2, "is": 3, "train_time_s": 1}).to_markdown(index=False))
     pv = h.pivot(index="lr_d", columns="beta1", values="fid")
     fig, ax = plt.subplots(figsize=(4.5, 3.5))
     im = ax.imshow(pv.values, cmap="viridis_r")
