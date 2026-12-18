@@ -33,8 +33,8 @@ python scripts/make_report.py && python scripts/plot_final.py
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # pregled eksperimenata
 ```
 Svi eksperimenti se beleze u MLflow (parametri, metrike po epohi, FID/IS, vreme, velicina modela,
-slike uzoraka). Reproduktivnost: seed 42 za sve izvore slucajnosti, fiksirane verzije u `requirements.txt`,
-FID uvek racunat nad istim brojem slika (5000) i istim seed-om generisanja.
+slike uzoraka). Reproduktivnost: seed 42 za sve izvore slucajnosti, tacne verzije biblioteka u `requirements-lock.txt`,
+FID u tabelama je racunat nad 5000 slika (medjuvrednosti u finalu nad 2000), sa istim seed-om generisanja.
 
 ## Podaci
 CIFAR-10 (50.000 trening + 10.000 test slika, 10 klasa, uravnotezen). EDA je u
@@ -64,13 +64,13 @@ Mreza `lr_d` x `beta1` na osnovnoj konfiguraciji (10 epoha, 20.000 slika, FID na
 Najbolje: **lr_d = 4e-4, beta1 = 0.0**; primenjeno na svih 5 konfiguracija. Prikaz: `results/hpo_heatmap.png`.
 
 ## 3-fold unakrsna validacija (20 epoha, 20.000 trening slika po preklopu)
-| Konfiguracija | FID (sr. ± std) | IS (sr. ± std) | Vreme trenir. [s] | Parametri G | Velicina G [MB] |
+| Konfiguracija | FID (sr. Â± std) | IS (sr. Â± std) | Vreme trenir. [s] | Parametri G | Velicina G [MB] |
 |---|---|---|---|---|---|
-| c1_dcgan_bce_base | 120.3 ± 5.1 | 3.88 ± 0.20 | 85 | 1,068,931 | 4.28 |
-| c2_dcgan_lsgan | 439.4 ± 27.2 | 1.05 ± 0.02 | 83 | 1,068,931 | 4.28 |
-| c3_dcgan_hinge_sn | 121.9 ± 3.2 | 3.41 ± 0.16 | 90 | 1,068,931 | 4.28 |
-| c4_dcgan_small | 134.2 ± 5.1 | 3.51 ± 0.07 | 42 | 296,899 | 1.19 |
-| c5_dcgan_bce_augment | 98.1 ± 10.9 | 4.11 ± 0.11 | 87 | 1,068,931 | 4.28 |
+| c1_dcgan_bce_base | 120.3 Â± 5.1 | 3.88 Â± 0.20 | 85 | 1,068,931 | 4.28 |
+| c2_dcgan_lsgan | 439.4 Â± 27.2 | 1.05 Â± 0.02 | 83 | 1,068,931 | 4.28 |
+| c3_dcgan_hinge_sn | 121.9 Â± 3.2 | 3.41 Â± 0.16 | 90 | 1,068,931 | 4.28 |
+| c4_dcgan_small | 134.2 Â± 5.1 | 3.51 Â± 0.07 | 42 | 296,899 | 1.19 |
+| c5_dcgan_bce_augment | 98.1 Â± 10.9 | 4.11 Â± 0.11 | 87 | 1,068,931 | 4.28 |
 
 Grafici: `results/cv_comparison.png`, `results/learning_curves.png`; pojedinacni preklopi u `results/cv_folds.csv`.
 
@@ -91,7 +91,8 @@ Najbolja konfiguracija (c5) trenirana je 60 epoha na celom trening skupu i vredn
 | Vreme treniranja | ~15.3 min (RTX 3050 Laptop 6 GB) |
 | Parametri G / D | 1.069.000 / 663.000 |
 
-FID tokom epoha: 105 (10), 73 (20), 68 (30), 63 (40), 62 (50), 47 (60), vidi `results/final_curves.png`.
+FID tokom epoha, sve sa 2000 uzoraka: 105 (10), 73 (20), 68 (30), 63 (40), 62 (50), 61 (60), vidi `results/final_curves.png`.
+Vrednost 46.9 je sa 5000 uzoraka i nije uporediva sa ovim nizom, jer FID zavisi od broja uzoraka.
 Uzorci: `results/final_c5_dcgan_bce_augment_samples.png`.
 
 ## Ogranicenja
